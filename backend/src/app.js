@@ -1,5 +1,8 @@
 const express =  require("express")
 const authRouter = require("./routes/authRoute")
+const reviewRouter = require("./routes/reviewRoute")
+const reviewLikeRouter = require("./routes/reviewLikesRoute")
+const commentRouter = require("./routes/commentRoute")
 
 const app = express()
 
@@ -13,7 +16,7 @@ app.get("/api/hi", (req, res) => {
 })
 
 
-app.use("/api/auth", authRouter)
+app.use("/api/auth", authRouter, reviewRouter, reviewLikeRouter, commentRouter)
 
 app.use((req, res) => {
    return res.status(404).json({

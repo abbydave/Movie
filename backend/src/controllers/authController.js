@@ -52,7 +52,7 @@ exports.signup = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, bio} = req.body;
 
   if (!email || !password) {
     return res.status(422).json({
@@ -101,4 +101,53 @@ exports.myProfile = (req, res) => {
   });
 };
 
-// exports.updateProfile = ()
+exports.updateProfile = async (req, res) => {
+  // const { username, bio, avatar } = req.body;
+  const username = req.body.username?.trim();
+  const bio = req.body.bio?.trim();
+  const {  avatar } = req.body;
+
+
+  if (!username && !bio && !avatar) {
+    return res.status(400).json({
+      message: "Kindly select a field to update",
+      status: 400,
+      data: null,
+    });
+  }
+
+  const user = req.user;
+
+   if (username && username !== req.user.username) {
+    const usernameUnavailable = await User.findOne({
+    username,
+    _id: { $ne: req.user._id },
+  }); // find username except the one that is not for the current user
+
+  if (usernameUnavailable) {
+    return res.status(409).json({
+      message: "Username already taken, please try a different username",
+      status: 409,
+      data: null,
+    });
+  }
+   user.username = username;
+
+   }
+  
+
+  if (bio) user.bio = bio;
+  if (avatar) user.avatar = avatar;
+  await user.save();
+
+  return res.status(200).json({
+    message: "Profile successfully updated",
+    status: 200,
+    data: {
+      username: user.username,
+      email: user.email,
+      bio: user.bio,
+      avatar: user.avatar,
+    },
+  });
+};
